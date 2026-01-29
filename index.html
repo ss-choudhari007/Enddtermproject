@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LifeFlow - Health & Wellness Tracker</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #87CEEB 0%, #4DA6FF 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            animation: slideDown 0.6s ease;
+        }
+
+        header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            animation: fadeIn 0.8s ease;
+        }
+
+        .card h2 {
+            color: #0099FF;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            border-bottom: 3px solid #0099FF;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #87CEEB 0%, #0099FF 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 153, 255, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            font-size: 0.9em;
+            padding: 8px;
+            margin-right: 5px;
+        }
+
+        .btn-success:hover {
+            transform: scale(1.05);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+            color: white;
+            font-size: 0.9em;
+            padding: 8px;
+        }
+
+        .btn-danger:hover {
+            transform: scale(1.05);
+        }
+
+        .habit-item {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 12px;
+            border-left: 5px solid #667eea;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: slideIn 0.4s ease;
+        }
+
+        .habit-item.completed {
+            background: linear-gradient(135deg, #d4fc79 0%, #96e6a1 100%);
+            border-left-color: #38ef7d;
+        }
+
+        .habit-info h3 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .habit-info p {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .habit-buttons {
+            display: flex;
+            gap: 5px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #e0e0e0;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            transition: width 0.4s ease;
+            min-width: 40px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #87CEEB 0%, #4DA6FF 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .stat-box h3 {
+            font-size: 2.5em;
+            margin-bottom: 5px;
+        }
+
+        .stat-box p {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .goal-item {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 12px;
+            border-left: 5px solid #ff6b6b;
+            animation: slideIn 0.4s ease;
+        }
+
+        .goal-item.achieved {
+            background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+            border-left-color: #38ef7d;
+        }
+
+        .goal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .goal-header h3 {
+            color: #333;
+            margin: 0;
+        }
+
+        .goal-progress {
+            font-weight: 600;
+            color: #666;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: #999;
+        }
+
+        .empty-state p {
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+
+        .date-time {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .bmi-result {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin-top: 20px;
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+
+        .bmi-result.underweight {
+            background: linear-gradient(135deg, #667eea 0%, #4DA6FF 100%);
+        }
+
+        .bmi-result.normal {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+
+        .bmi-result.overweight {
+            background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+        }
+
+        .bmi-result.obese {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+        }
+
+        .bmi-record-item {
+            background: #f5f7fa;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.95em;
+            border-left: 4px solid #667eea;
+        }
+
+        .bmi-record-item.normal {
+            border-left-color: #38ef7d;
+        }
+
+        .bmi-record-item.overweight {
+            border-left-color: #fda085;
+        }
+
+        .bmi-record-item.obese {
+            border-left-color: #f45c43;
+        }
+
+        .bmi-record-item.underweight {
+            border-left-color: #4DA6FF;
+        }
+
+        .bmi-chart-container {
+            position: relative;
+            height: 300px;
+            margin-top: 20px;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            header h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌟 LifeFlow</h1>
+            <p>Your Personal Health & Wellness Companion</p>
+        </header>
+
+        <div class="date-time" id="dateTime"></div>
+
+        <div class="main-grid">
+            
+            <div class="card">
+                <h2>📋 Daily Habits</h2>
+                
+                <div class="form-group">
+                    <label for="habitInput">Add a New Habit</label>
+                    <input 
+                        type="text" 
+                        id="habitInput" 
+                        placeholder="e.g., Drink 8 glasses of water"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="habitCategory">Category</label>
+                    <select id="habitCategory">
+                        <option value="nutrition">🥗 Nutrition</option>
+                        <option value="exercise">💪 Exercise</option>
+                        <option value="sleep">😴 Sleep</option>
+                        <option value="meditation">🧘 Meditation</option>
+                        <option value="hydration">💧 Hydration</option>
+                    </select>
+                </div>
+
+                <button class="btn btn-primary" id="addHabitBtn">Add Habit</button>
+
+                <div id="habitsList" style="margin-top: 30px;">
+                    <div class="empty-state">
+                        <p>No habits yet. Start building your routine! 🚀</p>
+                    </div>
+                </div>
+            </div>
+
+            
+            <div class="card">
+                <h2>🎯 Wellness Goals</h2>
+                
+                <div class="form-group">
+                    <label for="goalInput">Set a Goal</label>
+                    <input 
+                        type="text" 
+                        id="goalInput" 
+                        placeholder="e.g., Run 10km this week"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="targetDays">Target (Days)</label>
+                    <input 
+                        type="number" 
+                        id="targetDays" 
+                        placeholder="30"
+                        min="1"
+                    >
+                </div>
+
+                <button class="btn btn-primary" id="addGoalBtn">Create Goal</button>
+
+                <div id="goalsList" style="margin-top: 30px;">
+                    <div class="empty-state">
+                        <p>No goals yet. Dream big! 💭</p>
+                    </div>
+                </div>
+            </div>
+
+            
+            <div class="card">
+                <h2>⚖️ BMI Calculator (Metric)</h2>
+                
+                <div class="form-group">
+                    <label for="bmiWeight">Weight (kg)</label>
+                    <input type="number" id="bmiWeight" placeholder="70" min="1" step="0.1">
+                </div>
+
+                <div class="form-group">
+                    <label for="bmiHeight">Height (cm)</label>
+                    <input type="number" id="bmiHeight" placeholder="175" min="1" step="0.1">
+                </div>
+
+                <button class="btn btn-primary" onclick="calculateBMI()">Calculate BMI</button>
+
+                <div id="bmiResult"></div>
+            </div>
+
+            
+            <div class="card">
+                <h2>📈 BMI History</h2>
+                
+                <div id="bmiRecordsList" style="max-height: 350px; overflow-y: auto;">
+                    <div class="empty-state">
+                        <p>No BMI records yet. Calculate your first BMI! 📊</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+       
+        <div class="card">
+            <h2>📊 Your Progress</h2>
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-box">
+                    <h3 id="totalHabits">0</h3>
+                    <p>Total Habits</p>
+                </div>
+                <div class="stat-box">
+                    <h3 id="completedToday">0</h3>
+                    <p>Completed Today</p>
+                </div>
+                <div class="stat-box">
+                    <h3 id="totalGoals">0</h3>
+                    <p>Active Goals</p>
+                </div>
+            </div>
+        </div>
+
+        
+        <div class="card full-width" id="bmiChartSection" style="display: none;">
+            <h2>📉 BMI Trend Chart</h2>
+            <div class="bmi-chart-container">
+                <canvas id="bmiChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        
+        let habits = [];
+        let goals = [];
+        let bmiRecords = [];
+        let bmiChart = null;
+
+        
+        window.addEventListener('DOMContentLoaded', function() {
+            console.log('App initialized');
+            updateDateTime();
+            renderHabits();
+            renderGoals();
+            renderBMIRecords();
+            updateStats();
+            
+            
+            setInterval(updateDateTime, 1000);
+            
+            
+            document.getElementById('addHabitBtn').addEventListener('click', addHabit);
+            document.getElementById('addGoalBtn').addEventListener('click', addGoal);
+        });
+
+        
+        function updateDateTime() {
+            const now = new Date();
+            const options = { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            };
+            document.getElementById('dateTime').textContent = 
+                now.toLocaleDateString('en-US', options);
+        }
+
+       
+        function calculateBMI() {
+            const weight = parseFloat(document.getElementById('bmiWeight').value);
+            const height = parseFloat(document.getElementById('bmiHeight').value);
+
+            if (!weight || !height || weight <= 0 || height <= 0) {
+                alert('Please enter valid weight and height!');
+                return;
+            }
+
+            const heightInMeters = height / 100;
+            const bmi = (weight / (heightInMeters * heightInMeters)).toFixed(1);
+
+            let category = '';
+            if (bmi < 18.5) category = 'underweight';
+            else if (bmi < 25) category = 'normal';
+            else if (bmi < 30) category = 'overweight';
+            else category = 'obese';
+
+            
+            const record = {
+                id: Date.now(),
+                bmi: parseFloat(bmi),
+                weight: weight,
+                height: height,
+                category: category,
+                date: new Date().toLocaleDateString(),
+                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            };
+
+            bmiRecords.unshift(record);
+            console.log('BMI recorded:', record);
+
+          
+            const resultDiv = document.getElementById('bmiResult');
+            const categoryText = category === 'underweight' ? 'Underweight' : 
+                                  category === 'normal' ? 'Normal Weight' : 
+                                  category === 'overweight' ? 'Overweight' : 'Obese';
+
+            resultDiv.innerHTML = `
+                <div class="bmi-result ${category}">
+                    <div>Your BMI: ${bmi}</div>
+                    <div style="font-size: 0.8em; margin-top: 10px;">${categoryText}</div>
+                </div>
+            `;
+
+            
+            document.getElementById('bmiWeight').value = '';
+            document.getElementById('bmiHeight').value = '';
+
+            renderBMIRecords();
+            updateBMIChart();
+        }
+
+       
+        function renderBMIRecords() {
+            const recordsList = document.getElementById('bmiRecordsList');
+
+            if (bmiRecords.length === 0) {
+                recordsList.innerHTML = '<div class="empty-state"><p>No BMI records yet. Calculate your first BMI! 📊</p></div>';
+                return;
+            }
+
+            recordsList.innerHTML = bmiRecords.map(record => {
+                const categoryEmoji = record.category === 'underweight' ? '❄️' :
+                                      record.category === 'normal' ? '✅' :
+                                      record.category === 'overweight' ? '⚠️' : '🔴';
+
+                return `
+                    <div class="bmi-record-item ${record.category}">
+                        <div>
+                            <strong>${categoryEmoji} BMI: ${record.bmi}</strong> - ${record.date} ${record.time}
+                            <br>
+                            <span style="font-size: 0.85em; color: #666;">${record.weight}kg | ${record.height}cm</span>
+                        </div>
+                        <button class="btn btn-danger" onclick="deleteBMIRecord(${record.id})" style="width: auto; padding: 5px 10px; margin: 0;">Delete</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        
+        function deleteBMIRecord(recordId) {
+            bmiRecords = bmiRecords.filter(r => r.id !== recordId);
+            renderBMIRecords();
+            updateBMIChart();
+        }
+
+        
+        function updateBMIChart() {
+            if (bmiRecords.length < 2) {
+                document.getElementById('bmiChartSection').style.display = 'none';
+                return;
+            }
+
+            document.getElementById('bmiChartSection').style.display = 'block';
+
+            const sortedRecords = [...bmiRecords].reverse();
+            const labels = sortedRecords.map(r => r.date + ' ' + r.time);
+            const data = sortedRecords.map(r => parseFloat(r.bmi));
+
+            const ctx = document.getElementById('bmiChart').getContext('2d');
+
+            if (bmiChart) {
+                bmiChart.destroy();
+            }
+
+            bmiChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Your BMI',
+                            data: data,
+                            borderColor: '#667eea',
+                            backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                            tension: 0.4,
+                            fill: true,
+                            pointBackgroundColor: '#667eea',
+                            pointBorderColor: '#fff',
+                            pointBorderWidth: 2,
+                            pointRadius: 6,
+                            pointHoverRadius: 8
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            min: 15,
+                            max: 35,
+                            title: {
+                                display: true,
+                                text: 'BMI Value'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Date & Time'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+      
+        function addHabit() {
+            const input = document.getElementById('habitInput');
+            const category = document.getElementById('habitCategory');
+            const habitText = input.value.trim();
+
+            if (!habitText) {
+                alert('Please enter a habit!');
+                return;
+            }
+
+            const habit = {
+                id: Date.now(),
+                text: habitText,
+                category: category.value,
+                createdDate: new Date().toLocaleDateString(),
+                completedDates: []
+            };
+
+            habits.push(habit);
+            console.log('Habit added:', habit);
+            input.value = '';
+            renderHabits();
+            updateStats();
+        }
+
+        
+        function toggleHabit(habitId) {
+            const today = new Date().toLocaleDateString();
+            const habit = habits.find(h => h.id === habitId);
+
+            if (habit) {
+                const index = habit.completedDates.indexOf(today);
+                if (index > -1) {
+                    habit.completedDates.splice(index, 1);
+                } else {
+                    habit.completedDates.push(today);
+                }
+                console.log('Habit toggled:', habit);
+                renderHabits();
+                updateStats();
+            }
+        }
+
+       
+        function deleteHabit(habitId) {
+            habits = habits.filter(h => h.id !== habitId);
+            console.log('Habit deleted');
+            renderHabits();
+            updateStats();
+        }
+ 
+        function renderHabits() {
+            const habitsList = document.getElementById('habitsList');
+            const today = new Date().toLocaleDateString();
+
+            if (habits.length === 0) {
+                habitsList.innerHTML = '<div class="empty-state"><p>No habits yet. Start building your routine! 🚀</p></div>';
+                return;
+            }
+
+            const categoryEmojis = {
+                nutrition: '🥗',
+                exercise: '💪',
+                sleep: '😴',
+                meditation: '🧘',
+                hydration: '💧'
+            };
+
+            habitsList.innerHTML = habits.map(habit => {
+                const isCompleted = habit.completedDates.includes(today);
+                const streak = calculateStreak(habit.completedDates);
+
+                return `
+                    <div class="habit-item ${isCompleted ? 'completed' : ''}">
+                        <div class="habit-info">
+                            <h3>${categoryEmojis[habit.category]} ${habit.text}</h3>
+                            <p>Streak: 🔥 ${streak} days | Created: ${habit.createdDate}</p>
+                        </div>
+                        <div class="habit-buttons">
+                            <button class="btn btn-success" onclick="toggleHabit(${habit.id})">
+                                ${isCompleted ? '✓ Done' : 'Mark Done'}
+                            </button>
+                            <button class="btn btn-danger" onclick="deleteHabit(${habit.id})">Delete</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+       
+        function calculateStreak(completedDates) {
+            if (completedDates.length === 0) return 0;
+
+            const sortedDates = completedDates
+                .map(d => new Date(d))
+                .sort((a, b) => b - a);
+
+            let streak = 0;
+            let currentDate = new Date();
+            currentDate.setHours(0, 0, 0, 0);
+
+            for (let date of sortedDates) {
+                const diffTime = Math.abs(currentDate - date);
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+                if (diffDays === streak) {
+                    streak++;
+                } else {
+                    break;
+                }
+            }
+
+            return streak;
+        }
+
+        
+        function addGoal() {
+            const input = document.getElementById('goalInput');
+            const targetDays = document.getElementById('targetDays');
+            const goalText = input.value.trim();
+            const days = parseInt(targetDays.value);
+
+            if (!goalText || !days || days < 1) {
+                alert('Please fill in all fields!');
+                return;
+            }
+
+            const goal = {
+                id: Date.now(),
+                text: goalText,
+                targetDays: days,
+                currentDays: 0,
+                createdDate: new Date().toLocaleDateString()
+            };
+
+            goals.push(goal);
+            console.log('Goal added:', goal);
+            input.value = '';
+            targetDays.value = '';
+            renderGoals();
+            updateStats();
+        }
+
+        
+        function updateGoalProgress(goalId, increment) {
+            const goal = goals.find(g => g.id === goalId);
+            if (goal) {
+                goal.currentDays = Math.max(0, Math.min(goal.targetDays, goal.currentDays + increment));
+                console.log('Goal updated:', goal);
+                renderGoals();
+                updateStats();
+            }
+        }
+
+       
+        function deleteGoal(goalId) {
+            goals = goals.filter(g => g.id !== goalId);
+            console.log('Goal deleted');
+            renderGoals();
+            updateStats();
+        }
+
+       
+        function renderGoals() {
+            const goalsList = document.getElementById('goalsList');
+
+            if (goals.length === 0) {
+                goalsList.innerHTML = '<div class="empty-state"><p>No goals yet. Dream big! 💭</p></div>';
+                return;
+            }
+
+            goalsList.innerHTML = goals.map(goal => {
+                const progress = (goal.currentDays / goal.targetDays) * 100;
+                const isAchieved = goal.currentDays >= goal.targetDays;
+
+                return `
+                    <div class="goal-item ${isAchieved ? 'achieved' : ''}">
+                        <div class="goal-header">
+                            <h3>${isAchieved ? '✨' : '🎯'} ${goal.text}</h3>
+                            <span class="goal-progress">${goal.currentDays}/${goal.targetDays} days</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${Math.min(progress, 100)}%">
+                                ${Math.round(progress)}%
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 10px; justify-content: space-between;">
+                            <div style="flex: 1; display: flex; gap: 5px;">
+                                <button class="btn btn-success" onclick="updateGoalProgress(${goal.id}, 1)" style="flex: 1;">+1 Day</button>
+                                <button class="btn btn-danger" onclick="updateGoalProgress(${goal.id}, -1)" style="flex: 1;">-1 Day</button>
+                            </div>
+                            <button class="btn btn-danger" onclick="deleteGoal(${goal.id})" style="flex: 0.3;">🗑️</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+       
+        function updateStats() {
+            const today = new Date().toLocaleDateString();
+            const completedToday = habits.filter(h => h.completedDates.includes(today)).length;
+
+            document.getElementById('totalHabits').textContent = habits.length;
+            document.getElementById('completedToday').textContent = completedToday;
+            document.getElementById('totalGoals').textContent = goals.length;
+        }
+    </script>
+</body>
+</html>
